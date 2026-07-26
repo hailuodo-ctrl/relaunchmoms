@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Background -->
+  <rect width="512" height="512" rx="110" fill="#090d16"/>
+  <!-- Sun Glow Effect -->
+  <circle cx="256" cy="220" r="140" fill="url(#sun-glow)" opacity="0.3"/>
+  <!-- Sun -->
+  <circle cx="256" cy="220" r="85" fill="url(#sun-gradient)"/>
+  <!-- Sunrise Rays/Waves representing focus/mind waves -->
+  <path d="M100 360 C 160 310, 200 410, 256 360 C 312 310, 352 410, 412 360 L 412 430 C 412 450, 392 470, 372 470 L 140 470 C 120 470, 100 450, 100 430 Z" fill="url(#wave-gradient)"/>
+  <!-- Clean central graphic accent -->
+  <circle cx="256" cy="360" r="4" fill="#f2a65a" opacity="0.8"/>
+  <defs>
+    <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2a65a"/>
+      <stop offset="100%" stop-color="#f2a65a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2a65a"/>
+      <stop offset="100%" stop-color="#ff7e47"/>
+    </linearGradient>
+    <linearGradient id="wave-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a364f"/>
+      <stop offset="100%" stop-color="#141a29"/>
+    </linearGradient>
+  </defs>
+</svg>

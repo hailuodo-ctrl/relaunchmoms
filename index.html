@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Morning Mind — Morning Focus Ritual</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Morning Mind is a 15-minute client-side, offline morning focus ritual designed to substitute doom-scrolling, activating cognitive sharpness.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  
+  <!-- Web Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f2a65a">
+
+  <!-- Typography: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner" class="install-promo glass-panel">
+      <div class="install-promo-info">
+        <div class="install-promo-title">Add to Home Screen</div>
+        <div class="install-promo-desc">Launch Morning Mind instantly from your home screen, offline-capable.</div>
+      </div>
+      <button id="btn-pwa-install" class="btn btn-primary btn-install-sm">Install</button>
+    </div>
+
+    <!-- ========================================================
+         VIEW 1: HOME / TODAY
+         ======================================================== -->
+    <div id="view-home" class="view active">
+      <div class="header-bar">
+        <div>
+          <h1 id="home-greeting">Greetings</h1>
+          <p>Ready to activate your mind?</p>
+        </div>
+        <div class="user-streak" id="user-streak-badge" aria-label="Streak badge">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2c0 0-4.5 4.5-4.5 8.5C7.5 14.64 10.86 18 15 18c4.14 0 7.5-3.36 7.5-7.5C22.5 6.5 18 2 18 2s-1.5 2-2.5 3c-1-1-3.5-3-3.5-3zm3.5 12c-1.38 0-2.5-1.12-2.5-2.5 0-.69.28-1.32.73-1.77.46-.46 1.08-.73 1.77-.73.69 0 1.32.28 1.77.73.46.46.73 1.08.73 1.77 0 1.38-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span id="streak-count-number">0</span>
+        </div>
+      </div>
+
+      <!-- Home Progress Bar & Streak Card -->
+      <div class="glass-panel home-progress-card">
+        <div class="home-progress-header">
+          <div>
+            <div class="progress-label" id="streak-label-text">0 day streak</div>
+            <div id="home-progress-status" class="home-progress-status">Not completed today</div>
+          </div>
+          <div class="progress-percent">0%</div>
+        </div>
+        <div class="home-progress-bar-track">
+          <div id="home-progress-fill" class="home-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Today's lineup preview list -->
+      <div class="glass-panel" style="margin-bottom: 24px;">
+        <h3 class="lineup-title">Today's Focus Lineup</h3>
+        <div id="today-lineup-container" class="lineup-list">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <button id="btn-start-session" class="btn btn-primary" style="margin-top: auto; font-size: 1.15rem; width: 100%;">
+        Start Today's 15 Minutes
+      </button>
+      
+      <div class="nav-spacer"></div>
+    </div>
+
+    <!-- ========================================================
+         VIEW 2: SESSION RUNNER
+         ======================================================== -->
+    <div id="view-runner" class="view">
+      <div class="session-header">
+        <button id="btn-quit-session" class="btn-quit">✕ Quit Session</button>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <button id="btn-pause-session" class="btn-quit" style="font-size: 1rem; padding: 4px 8px;" aria-label="Pause session">⏸ Pause</button>
+          <button id="btn-skip-session" class="btn-quit" style="font-size: 1rem; padding: 4px 8px;" aria-label="Skip exercise">⏭ Skip</button>
+          <div id="runner-timer-display" class="session-timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="session-progress-bar">
+        <div id="runner-progress-fill" class="session-progress-fill"></div>
+      </div>
+
+      <!-- Active Exercise slot with Pause Overlay wrapper -->
+      <div style="position: relative; flex-grow: 1; display: flex; flex-direction: column;">
+        <div id="runner-exercise-slot" class="exercise-container">
+          <!-- Rendered by Exercise Instance -->
+        </div>
+        
+        <!-- Universal Pause Blur Overlay -->
+        <div id="runner-pause-overlay" class="glass-panel" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 99; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); text-align: center; border-radius: 24px;">
+          <h2 style="margin-bottom: 8px; color: var(--accent-primary);">Ritual Paused</h2>
+          <p style="margin-bottom: 24px; color: var(--text-secondary); max-width: 280px; font-size: 0.9rem;">Your morning activation is currently paused. Tap below to resume.</p>
+          <button id="btn-resume-session" class="btn btn-primary">Resume Ritual</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         VIEW 3: COMPLETION SUMMARY
+         ======================================================== -->
+    <div id="view-completion" class="view">
+      <div class="glass-panel exercise-card" style="flex-grow: 1;">
+        <div class="completion-banner">
+          <svg class="completion-mascot" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z" fill="none"/>
+            <circle cx="12" cy="12" r="10" stroke="var(--accent-primary)" stroke-width="2" fill="none"/>
+            <!-- Sunrise graphic -->
+            <path d="M12 7 C 9 7, 7 9, 7 12 L 17 12 Z" fill="var(--accent-primary)"/>
+            <line x1="12" y1="5" x2="12" y2="3" stroke="var(--accent-primary)" stroke-width="2"/>
+            <line x1="7" y1="7" x2="5.5" y2="5.5" stroke="var(--accent-primary)" stroke-width="2"/>
+            <line x1="17" y1="7" x2="18.5" y2="5.5" stroke="var(--accent-primary)" stroke-width="2"/>
+          </svg>
+          <h2>Mind Activated</h2>
+          <p id="completion-time-elapsed">Total session duration: --</p>
+        </div>
+
+        <div class="completion-stats" id="completion-stats-list">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="completion-message">
+          ✓ Streak Incremented!<br>
+          <span style="font-size: 0.95rem; color: var(--text-secondary); font-weight: normal;">
+            Your morning ritual is complete. Now put your phone down and start your day.
+          </span>
+        </div>
+
+        <button id="btn-complete-done" class="btn btn-primary" style="margin-top: auto; width: 100%;">
+          Start My Day
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         VIEW 4: PROGRESS & ANALYTICS
+         ======================================================== -->
+    <div id="view-progress" class="view">
+      <div class="header-bar">
+        <h1>Ritual History</h1>
+      </div>
+
+      <div class="stats-container">
+        <!-- Streak indicators -->
+        <div class="stat-grid-summary">
+          <div class="glass-panel stat-summary-card">
+            <p>Current Streak</p>
+            <div class="stat-summary-num" id="stat-current-streak">0</div>
+            <p style="font-size: 0.75rem;">Days active</p>
+          </div>
+          <div class="glass-panel stat-summary-card">
+            <p>Total Rituals</p>
+            <div class="stat-summary-num" id="stat-total-sessions">0</div>
+            <p style="font-size: 0.75rem;">Completed sessions</p>
+          </div>
+        </div>
+
+        <!-- Custom SVG Chart -->
+        <div class="glass-panel chart-card">
+          <div class="chart-header">
+            <h3>Hold Times Trend</h3>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Breath Hold (Best)</span>
+          </div>
+          <div class="svg-chart-container" id="hold-times-chart-slot">
+            <!-- Custom SVG generated via JS -->
+          </div>
+        </div>
+
+        <!-- Static safety reminder -->
+        <div class="glass-panel">
+          <h3 style="margin-bottom: 8px;">Mindfulness Rituals</h3>
+          <p style="font-size: 0.85rem; line-height: 1.4;">
+            Consistency is key. Training your attention for 15 minutes each morning helps build deep, undistracted focus. Skip screen interactions at the beginning of the day.
+          </p>
+        </div>
+      </div>
+
+      <div class="nav-spacer"></div>
+    </div>
+
+    <!-- ========================================================
+         VIEW 5: SETTINGS
+         ======================================================== -->
+    <div id="view-settings" class="view">
+      <div class="header-bar">
+        <h1>Settings</h1>
+      </div>
+
+      <div class="glass-panel settings-list">
+        
+        <!-- App Settings -->
+        <div class="settings-group">
+          <div class="settings-group-title">Ritual Settings</div>
+          
+          <div class="settings-row">
+            <div class="settings-info">
+              <span class="settings-label">Auto Difficulty</span>
+              <span class="settings-desc">Dynamically adjust parameters based on success rate.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-auto-difficulty" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-info">
+              <span class="settings-label">Manual RSVP Levels</span>
+              <span class="settings-desc">Enable previous/next navigation buttons during RSVP reading.</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-manual-rsvp">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-info">
+              <span class="settings-label">App Theme</span>
+              <span class="settings-desc">Choose dark navy or soft daylight appearance.</span>
+            </div>
+            <select class="settings-select" id="select-app-theme">
+              <option value="dark">Navy Dark</option>
+              <option value="light">Daylight Light</option>
+            </select>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-info">
+              <span class="settings-label">Ritual Length</span>
+              <span class="settings-desc">Target time of today's exercises.</span>
+            </div>
+            <select class="settings-select" id="select-session-length">
+              <option value="10">Short (10m)</option>
+              <option value="15" selected>Standard (15m)</option>
+              <option value="20">Thorough (20m)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Exercise Settings -->
+        <div class="settings-group">
+          <div class="settings-group-title">Exercise Rotation</div>
+          <p style="font-size: 0.75rem; margin-bottom: 8px;">Select which focus tests to rotate during daily generation.</p>
+          <div class="exercise-toggle-list" id="settings-exercise-toggles">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div style="margin-top: 16px; text-align: center;">
+          <button id="btn-reset-data" class="btn btn-secondary" style="font-size:0.85rem; padding: 12px; width: 100%; border-color: rgba(239, 68, 68, 0.2); color: #ef4444;">
+            Reset All Progress Data
+          </button>
+        </div>
+
+      </div>
+
+      <div class="nav-spacer"></div>
+    </div>
+
+    <!-- ========================================================
+         NAVIGATION BAR
+         ======================================================== -->
+    <nav class="bottom-nav" id="bottom-navigation-bar">
+      <button class="nav-item active" data-view="home" aria-label="Today Home View">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        Today
+      </button>
+      <button class="nav-item" data-view="progress" aria-label="Progress Stats View">
+        <svg viewBox="0 0 24 24">
+          <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+        </svg>
+        Progress
+      </button>
+      <button class="nav-item" data-view="settings" aria-label="Settings View">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+        Settings
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Main ES Module Entry Point -->
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
